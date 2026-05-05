@@ -1,0 +1,6 @@
+{
+  "name": "Tactical Strike 3D",
+  "description": "A 3D multiplayer tactical shooter like Standoff 2, built with Three.js and Socket.io.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

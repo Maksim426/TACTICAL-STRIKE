@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.keys().hasAll(['uid', 'name', 'coins', 'gold']) &&
+               data.uid is string &&
+               data.name is string && data.name.size() <= 32 &&
+               data.coins is number &&
+               data.gold is number;
+      }
+
+      allow get: if isSignedIn();
+      allow list: if false; // Profiles are not listable
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && 
+                    isValidUser(request.resource.data) &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'coins', 'gold', 'level', 'inventory', 'stats']);
+    }
+
+    // Global Chat
+    match /global_chat/{messageId} {
+      function isValidMessage(data) {
+        return data.keys().hasAll(['senderId', 'senderName', 'text', 'timestamp']) &&
+               data.senderId == request.auth.uid &&
+               data.senderName is string &&
+               data.text is string && data.text.size() <= 256 &&
+               data.timestamp is string; // Using ISO strings as per implementation
+      }
+
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && isValidMessage(request.resource.data);
+      allow update, delete: if false; // Messages are immutable
+    }
+
+    // Clans
+    match /clans/{clanId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (resource.data.leaderId == request.auth.uid);
+    }
+  }
+}

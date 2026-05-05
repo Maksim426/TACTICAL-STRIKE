@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and game stats",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "level": { "type": "number" },
+        "coins": { "type": "number" },
+        "gold": { "type": "number" },
+        "inventory": { "type": "array", "items": { "type": "string" } },
+        "team": { "type": "string", "enum": ["counter-terrorist", "terrorist"] },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "kills": { "type": "number" },
+            "deaths": { "type": "number" }
+          }
+        }
+      },
+      "required": ["uid", "name", "coins", "gold"]
+    },
+    "Clan": {
+      "title": "Clan",
+      "description": "Player group",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "leaderId": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name", "leaderId"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Chat message",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "clans/{clanId}": {
+      "schema": "Clan",
+      "description": "Clan details"
+    },
+    "global_chat": {
+      "schema": "ChatMessage",
+      "description": "Global chat messages"
+    }
+  }
+}
